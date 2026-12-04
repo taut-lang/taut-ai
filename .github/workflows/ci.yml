@@ -1,0 +1,29 @@
+name: taut-ai CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-and-test:
+    name: Verify & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taut-lang/setup-taut@v1
+        with:
+          version: latest
+          install-z3: "true"
+      - name: Verify package lockfile & audit
+        run: |
+          taut pkg verify .
+          taut pkg audit .
+      - name: Run verified Taut test suite
+        run: taut test .
